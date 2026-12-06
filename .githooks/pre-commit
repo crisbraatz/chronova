@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+for scanner in gitleaks osv-scanner; do
+  if ! command -v "$scanner" >/dev/null 2>&1; then
+    printf 'Install %s before committing. See CONTRIBUTING.md.\n' "$scanner" >&2
+    exit 1
+  fi
+done
+
+gitleaks git --staged --redact --no-banner
+
+staged_module=$(mktemp -d)
+trap 'rm -rf "$staged_module"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# Scan the versions being committed, including when the working tree differs.
+git show :go.mod > "$staged_module/go.mod"
+git show :go.sum > "$staged_module/go.sum"
+osv-scanner scan source --lockfile "$staged_module/go.mod"

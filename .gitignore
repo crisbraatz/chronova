@@ -1,0 +1,6 @@
+/dist/
+/chronova
+/chronova.exe
+
+.tailor/session/
+.tailor/skills/local/
