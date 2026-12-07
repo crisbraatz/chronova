@@ -37,11 +37,8 @@ func (m *model) resultHeader() []string {
 			tabs[index] = m.highlight("[" + label + "]")
 		}
 	}
-	lines := m.addGap([]string{m.heading("Analysis results"), m.folderLine(m.report.Root)})
+	lines := m.addGap(append(m.pageTitle("Analysis results"), m.folderLine(m.report.Root)))
 	lines = append(lines, strings.Join(tabs, "  "))
-	if m.report.IssueCount > 0 {
-		lines = append(lines, fmt.Sprintf("Incomplete analysis (%d read issues)", m.report.IssueCount))
-	}
 	lines = m.addGap(lines)
 
 	var columns string
@@ -53,22 +50,40 @@ func (m *model) resultHeader() []string {
 	case foldersTab:
 		columns = fmt.Sprintf(folderColumns, "Levels below", "Subfolder")
 	}
-	return append(lines, m.heading(columns), strings.Repeat("─", ansi.StringWidth(columns)))
+	if m.height <= 13 {
+		return append(lines, columns)
+	}
+	return append(lines, m.tableHeader(columns)...)
 }
 
 func (m *model) resultFooter(position string) []string {
-	const controls = "Tab Switch    ↑/↓ Scroll    Esc Back"
-	if m.height < 18 {
-		return []string{"Read-only · Dup. = extra copies", controls}
+	controls := []string{"[Tab] Switch tabs", "[↑/↓] Scroll", "[Esc] Back"}
+	if m.hasMedia() {
+		controls = append(controls, "[Enter] Organize media")
 	}
-	return []string{
+	footer := m.controlFooter(controls...)
+	var status []string
+	if m.report.IssueCount > 0 {
+		status = append(status, fmt.Sprintf("Incomplete analysis (%d read issues)", m.report.IssueCount))
+	}
+	if m.height < 18 {
+		if len(status) > 0 {
+			return append(status, footer...)
+		}
+		if m.height-2-len(m.resultHeader())-len(footer) > 1 {
+			return append([]string{"Read-only · Dup. = extra copies"}, footer...)
+		}
+		return footer
+	}
+	return append(append(status,
 		position,
-		m.heading("Notes"),
+		"Notes",
 		"Read-only analysis. Files stay in place.",
 		"Duplicates are extra identical copies.",
-		controls,
-	}
+	), footer...)
 }
+
+func (m *model) hasMedia() bool { return m.report.Photos.Total+m.report.Videos.Total > 0 }
 
 func (m *model) reportHeight() int {
 	return max(1, m.height-2-len(m.resultHeader())-len(m.resultFooter("")))
@@ -81,6 +96,9 @@ func (m *model) reportLength() int {
 	case foldersTab:
 		return max(1, len(m.folderLines))
 	default:
+		if !m.hasMedia() {
+			return 1
+		}
 		return 3
 	}
 }
@@ -107,6 +125,9 @@ func (m *model) reportRow(index int) string {
 		}
 		return m.folderLines[index]
 	default:
+		if !m.hasMedia() {
+			return "No supported media found."
+		}
 		switch index {
 		case 0:
 			return fmt.Sprintf(summaryColumns, "Photos", strconv.Itoa(m.report.Photos.Total), strconv.Itoa(m.report.Photos.Duplicates))

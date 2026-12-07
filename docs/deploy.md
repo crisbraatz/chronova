@@ -20,11 +20,11 @@ Enable GitHub Actions and allow the actions pinned in the workflows. Apply the r
 2. Create an annotated stable version tag on that commit and push the tag. For example:
 
    ```sh
-   git tag -a v0.1.0 -m "Release Chronova v0.1.0"
-   git push origin refs/tags/v0.1.0
+   git tag -a v1.0.0 -m "Release Chronova v1.0.0"
+   git push origin refs/tags/v1.0.0
    ```
 
-3. Check the Release workflow. Once all jobs pass, verify the release contains four archives and `SHA256SUMS`.
+3. Check the Release workflow. Once all jobs pass, verify the release contains four archives and `SHA256SUMS`. Run the [README installation command](../README.md#install) on each supported system and launch Chronova.
 
 | Target | Archive format |
 | --- | --- |
@@ -33,6 +33,8 @@ Enable GitHub Actions and allow the actions pinned in the workflows. Apply the r
 | macOS Intel | `.tar.gz` |
 | Windows AMD64 | `.zip` |
 
+The release tag is embedded in the executable. The installers and background updater use the latest stable GitHub release and verify its archive against `SHA256SUMS` before activating it.
+
 Each archive contains the executable, the project license, and the applicable third-party notices. Verify the checksum of the archive you downloaded against the entry with the same filename in `SHA256SUMS`. Use `sha256sum <archive>` on Linux, `shasum -a 256 <archive>` on macOS, or `Get-FileHash -Algorithm SHA256 <archive>` on Windows. Extract the archive and run the executable in an interactive terminal.
 
 ### Test packaging locally
@@ -40,7 +42,7 @@ Each archive contains the executable, the project license, and the applicable th
 With Go 1.27.4, Bash and the standard archive tools, build a target package from the repository root:
 
 ```sh
-bash scripts/package.sh v0.1.0 darwin arm64 dist
+bash scripts/package.sh v1.0.0 darwin arm64 dist
 ```
 
 Use the target's Go identifiers for another platform. Windows packaging requires `zip`.

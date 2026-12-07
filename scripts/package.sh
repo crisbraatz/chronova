@@ -36,7 +36,7 @@ if [[ $target_os == windows ]]; then
 fi
 
 export GOOS="$target_os" GOARCH="$target_arch" CGO_ENABLED=0 GOTOOLCHAIN=local
-go build -mod=readonly -trimpath -o "$package_dir/$executable" ./cmd/chronova
+go build -mod=readonly -trimpath -ldflags "-X main.version=$version" -o "$package_dir/$executable" ./cmd/chronova
 cp LICENSE "$package_dir/"
 go_root=$(go env GOROOT)
 cp "$go_root/LICENSE" "$go_root/PATENTS" "$notices/go/"

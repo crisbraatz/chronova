@@ -5,60 +5,66 @@
   </picture>
 </p>
 
-<h1 align="center">Know what’s in your photo and video folders</h1>
+<h1 align="center">Organize your photos and videos by capture time</h1>
 
 <p align="center">
+  <a href="https://github.com/crisbraatz/chronova/releases"><img src="https://img.shields.io/github/v/release/crisbraatz/chronova" alt="GitHub release"></a>
   <a href="https://github.com/crisbraatz/chronova/actions/workflows/ci.yml"><img src="https://github.com/crisbraatz/chronova/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="https://go.dev/dl/#go1.27.4"><img src="https://img.shields.io/badge/Go-1.27.4-007D9C" alt="Go 1.27.4"></a>
-  <a href="#platforms-and-releases"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-21393E" alt="macOS, Linux, and Windows"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-21393E" alt="macOS, Linux, and Windows"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-357358" alt="MIT license"></a>
 </p>
 
-**See what’s in a collection, where it lives, and how many exact copies it contains.** Chronova reads photos and videos across a folder tree and gives you a breakdown right in your terminal. Browse to a folder or paste its path, then choose **Analyze selected folder** when you’re ready.
+**Turn scattered photo and video folders into a chronological collection.** Chronova gives you an inventory before you make changes, then renames your media in capture order. Keep your folder structure or gather the collection into one folder. Remove byte-identical copies when you want to reclaim space.
 
-- **Inventory a mixed collection.** See how many photos and videos you have and which formats they use, even when names have missing or misleading extensions.
-- **Measure duplication.** Count byte-identical copies across folders, separately for photos and videos.
-- **Understand the folder layout.** Find the subfolders that directly contain media and see how deeply the media folders are nested.
+Type `chronova` to open the interactive terminal interface. The app processes your collection locally.
 
-Analysis is local and read-only. Your files and folders stay in place.
+## Install
 
-## Run from source
+### macOS and Linux
 
-Install [Go 1.27.4](https://go.dev/dl/#go1.27.4) and run from a checkout of this repository:
+Run this command on Apple Silicon, Intel macOS or x64 Linux.
 
 ```sh
-go run ./cmd/chronova
+curl -fsSL https://raw.githubusercontent.com/crisbraatz/chronova/main/install.sh | sh
 ```
 
-If you have the executable installed, open it by running `chronova` in an interactive terminal.
+Open a new terminal and type `chronova`.
 
-## Analyze a collection
+### Windows
 
-1. Select **Change folder** to browse directories or choose **Enter or paste a path**. Confirm the folder and check its path on the main screen.
-2. Choose **Analyze selected folder**. Press **Esc** during the scan to return to your folder selection.
-3. Switch between the results with **Tab** or the left and right arrow keys. Use the up and down arrow keys to scroll long lists.
+Run this command in PowerShell on x64 Windows.
 
-| Tab | What you see |
-| --- | --- |
-| **Summary** | Photo and video totals, duplicate copies by media type, and the number of subfolders with media. |
-| **Formats** | File and duplicate counts for each recognized format. |
-| **Folders** | Relative paths for subfolders that directly contain media, and the number of levels down to their deepest subfolder that also directly contains media. |
+```powershell
+irm https://raw.githubusercontent.com/crisbraatz/chronova/main/install.ps1 | iex
+```
 
-Three byte-identical files count as three media files and two duplicates. If Chronova cannot read part of the collection, the report marks the totals as incomplete.
+Type `chronova` to start.
+
+### Automatic updates
+
+Chronova checks GitHub for a new stable release in the background when you open the app, at most once every 24 hours. When an update is ready, a message below the logo asks you to close and reopen Chronova. If the check or download fails, you can keep using the installed version.
+
+## Organize a collection
+
+1. Open Chronova, choose **Change folder**, then browse or paste the folder path.
+2. Choose **Analyze selected folder**. Review **Summary**, **Formats**, and **Folders** to see counts, file formats, exact duplicates, and subfolder depth.
+3. Choose **Organize media**. Enable **Remove exact duplicates** or **Move media to the selected folder** as needed. To renumber within each existing folder, leave both options off.
+4. Check your backup before choosing **Apply changes**. If duplicate removal is enabled, use the left or right arrow key to select **Yes** to confirm permanent deletion. **No** is selected by default.
+5. Watch the progress bar and review the operation summary. If an item needs attention, open its details to see its original and current paths.
+
+Numbering uses the final number of retained items. A folder with 89 files becomes `01` through `89`. A collection consolidated into one folder with 6,789 files becomes `0001` through `6789`. Chronova preserves each file's original extension. It uses supported embedded capture dates, falls back to the file's creation date when available, and places undated files last.
+
+Analysis leaves the collection in place. Organization preserves other files and existing destinations. If one item fails, completed changes stay in place. See [backup and recovery](docs/recovery.md) for how to restore unresolved items or recover the original collection.
 
 ## Supported media
 
-Chronova identifies formats from their file structure. For video containers that can also hold audio, it looks for evidence of a video stream. Files outside the supported formats are excluded from the report.
+Chronova identifies formats from file content and checks for video streams in containers that can also hold audio. Duplicate counts represent extra byte-identical copies. Three identical files count as three media files and two duplicates.
 
 | Media | Recognized formats |
 | --- | --- |
 | Photos | JPEG, PNG, GIF, WebP, AVIF, HEIC/HEIF, BMP, TIFF, JPEG XL (container files) |
 | Camera RAW | DNG, CR2, CR3, RAF, ORF, RW2 |
 | Videos | MP4, MOV, M4V, 3GP, AVI, MKV, WebM, MPEG-TS (including MTS and M2TS), WMV, FLV |
-
-## Platforms and releases
-
-The release workflow packages Chronova for macOS (Apple Silicon and Intel), Linux (x64), and Windows (x64). See [GitHub Releases](https://github.com/crisbraatz/chronova/releases) and the [publishing guide](docs/deploy.md) for archives and checksum verification.
 
 ## Project resources
 

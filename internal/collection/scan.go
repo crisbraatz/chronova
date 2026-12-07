@@ -40,6 +40,7 @@ type Folder struct {
 // or unstable paths. A nonzero IssueCount means the report may be incomplete.
 type Report struct {
 	Root       string
+	RootInfo   fs.FileInfo
 	Photos     Counts
 	Videos     Counts
 	Formats    []FormatCount
@@ -48,16 +49,17 @@ type Report struct {
 }
 
 type mediaFile struct {
-	name   string
-	info   fs.FileInfo
-	format mediaformat.Format
+	name        string
+	info        fs.FileInfo
+	format      mediaformat.Format
+	duplicateOf string
 }
 
 type scanState struct {
 	ctx     context.Context
 	root    *os.Root
 	files   []mediaFile
-	issues  map[string]struct{}
+	issues  map[string]string
 	formats map[mediaformat.Format]Counts
 	folders map[string]int
 }
@@ -65,39 +67,56 @@ type scanState struct {
 // Scan reads eligible media and compares duplicate candidates across the
 // selected directory tree. It leaves input files and directories unchanged.
 func Scan(ctx context.Context, directory string) (Report, error) {
-	if err := ctx.Err(); err != nil {
+	scan, root, identity, err := inspectDirectory(ctx, directory)
+	if err != nil {
 		return Report{}, err
+	}
+	report := scan.report(root)
+	report.RootInfo = identity
+	return report, nil
+}
+
+func inspectDirectory(ctx context.Context, directory string) (scanState, string, fs.FileInfo, error) {
+	if err := ctx.Err(); err != nil {
+		return scanState{}, "", nil, err
 	}
 
 	absolute, err := filepath.Abs(directory)
 	if err != nil {
-		return Report{}, fmt.Errorf("resolve selected folder: %w", err)
+		return scanState{}, "", nil, fmt.Errorf("resolve selected folder: %w", err)
 	}
 
 	root, err := os.OpenRoot(absolute)
 	if err != nil {
-		return Report{}, fmt.Errorf("open selected folder: %w", err)
+		return scanState{}, "", nil, fmt.Errorf("open selected folder: %w", err)
 	}
 	defer root.Close()
 
+	rootInfo, err := root.Stat(".")
+	if err != nil {
+		return scanState{}, "", nil, fmt.Errorf("verify selected folder: %w", err)
+	}
 	scan := scanState{
 		ctx:     ctx,
 		root:    root,
-		issues:  make(map[string]struct{}),
+		issues:  make(map[string]string),
 		formats: make(map[mediaformat.Format]Counts),
 		folders: make(map[string]int),
 	}
 	if err := fs.WalkDir(root.FS(), ".", scan.visit); err != nil {
-		return Report{}, err
+		return scanState{}, "", nil, err
 	}
+	slices.SortFunc(scan.files, func(first, second mediaFile) int {
+		return strings.Compare(first.name, second.name)
+	})
 	if err := scan.countDuplicates(); err != nil {
-		return Report{}, err
+		return scanState{}, "", nil, err
 	}
 	if err := ctx.Err(); err != nil {
-		return Report{}, err
+		return scanState{}, "", nil, err
 	}
 
-	return scan.report(absolute), nil
+	return scan, absolute, rootInfo, nil
 }
 
 func (scan *scanState) visit(name string, entry fs.DirEntry, walkError error) error {
@@ -105,7 +124,7 @@ func (scan *scanState) visit(name string, entry fs.DirEntry, walkError error) er
 		return err
 	}
 	if walkError != nil {
-		scan.markIssue(name)
+		scan.markIssue(name, walkError)
 		return nil
 	}
 	if !entry.Type().IsRegular() {
@@ -114,25 +133,29 @@ func (scan *scanState) visit(name string, entry fs.DirEntry, walkError error) er
 
 	info, err := entry.Info()
 	if err != nil {
-		scan.markIssue(name)
+		scan.markIssue(name, err)
 		return nil
 	}
 	if !info.Mode().IsRegular() {
 		return nil
 	}
 
-	candidate := mediaFile{name: name, info: info}
+	candidate := mediaFile{name: filepath.FromSlash(name), info: info}
 	file, err := scan.open(candidate)
 	if err != nil {
-		scan.markIssue(name)
+		scan.markIssue(name, err)
 		return nil
 	}
 	defer file.Close()
 
 	format, err := mediaformat.Detect(contextReaderAt{ctx: scan.ctx, source: file}, info.Size())
-	if err != nil || !scan.stillMatches(candidate, file) {
-		scan.markIssue(name)
+	if err != nil {
+		scan.markIssue(name, err)
 		return scan.ctx.Err()
+	}
+	if !scan.stillMatches(candidate, file) {
+		scan.markIssue(name, errFileChanged)
+		return nil
 	}
 	if format.Kind != mediaformat.Photo && format.Kind != mediaformat.Video {
 		return nil
@@ -149,12 +172,20 @@ func (scan *scanState) visit(name string, entry fs.DirEntry, walkError error) er
 	return nil
 }
 
-func (scan *scanState) markIssue(name string) {
-	scan.issues[name] = struct{}{}
+func (scan *scanState) markIssue(name string, err error) {
+	name = filepath.FromSlash(name)
+	if _, recorded := scan.issues[name]; recorded {
+		return
+	}
+	var pathError *fs.PathError
+	if errors.As(err, &pathError) {
+		err = pathError.Err
+	}
+	scan.issues[name] = err.Error()
 }
 
 func (scan *scanState) open(candidate mediaFile) (*os.File, error) {
-	name := filepath.FromSlash(candidate.name)
+	name := candidate.name
 	info, err := scan.root.Lstat(name)
 	if err != nil {
 		return nil, err
@@ -180,7 +211,7 @@ func matchesSnapshot(file *os.File, expected fs.FileInfo) bool {
 }
 
 func (scan *scanState) stillMatches(candidate mediaFile, file *os.File) bool {
-	info, err := scan.root.Lstat(filepath.FromSlash(candidate.name))
+	info, err := scan.root.Lstat(candidate.name)
 	return err == nil && sameSnapshot(info, candidate.info) && matchesSnapshot(file, candidate.info)
 }
 

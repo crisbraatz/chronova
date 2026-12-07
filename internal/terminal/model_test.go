@@ -116,6 +116,15 @@ func TestBrowseSelectAndCancel(t *testing.T) {
 	}
 }
 
+func TestEmptySummaryKeepsOnlyTheHeaderAndEmptyState(t *testing.T) {
+	m := &model{screen: results, width: 80, height: 24, noColor: true}
+	content := m.View().Content
+	if !strings.Contains(content, "Category") || !strings.Contains(content, "No supported media found.") ||
+		strings.Contains(content, "Photos") || strings.Contains(content, "Organize media") {
+		t.Fatalf("unexpected empty summary: %s", content)
+	}
+}
+
 func TestReportFitsAndKeepsPartialResultsVisible(t *testing.T) {
 	m := &model{
 		screen: results, width: 36, height: 12, tab: foldersTab, noColor: true,
@@ -153,5 +162,14 @@ func TestReportFitsAndKeepsPartialResultsVisible(t *testing.T) {
 		if ansi.StringWidth(line) > m.width {
 			t.Fatalf("line overflow: %q", line)
 		}
+	}
+}
+
+func TestUpdateNoticeAppearsDirectlyBelowLogo(t *testing.T) {
+	m := &model{screen: selectFolder, width: 80, height: 24, noColor: true}
+	m.Update(UpdateReady{})
+	lines := strings.Split(m.View().Content, "\n")
+	if len(lines) < 3 || !strings.Contains(lines[0], "Chronova") || lines[1] != "Update ready. Close and reopen Chronova." {
+		t.Fatalf("update notice must appear directly below the logo: %q", lines)
 	}
 }

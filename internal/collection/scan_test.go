@@ -60,6 +60,11 @@ func TestScanReportsOnlyMediaAndMatchingBytes(t *testing.T) {
 			{Path: filepath.Join("album", "between", "inside"), Depth: 0},
 		},
 	}
+	identity, err := os.Stat(root)
+	if err != nil || report.RootInfo == nil || !os.SameFile(identity, report.RootInfo) {
+		t.Fatalf("analysis lost the identity of the selected folder: %v", err)
+	}
+	report.RootInfo = nil
 	if !reflect.DeepEqual(report, expected) {
 		t.Fatalf("report = %#v; want %#v", report, expected)
 	}

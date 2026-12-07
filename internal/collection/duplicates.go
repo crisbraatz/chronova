@@ -23,7 +23,7 @@ func (scan *scanState) countDuplicates() error {
 	groups := make(map[duplicateKey][]mediaFile)
 	hashBuffer := make([]byte, chunkSize)
 	compareBuffer := make([]byte, 2*chunkSize)
-	for _, file := range scan.files {
+	for index, file := range scan.files {
 		if err := scan.ctx.Err(); err != nil {
 			return err
 		}
@@ -33,12 +33,13 @@ func (scan *scanState) countDuplicates() error {
 
 		key, err := scan.hashFile(file, hashBuffer)
 		if err != nil {
-			scan.markIssue(file.name)
+			scan.markIssue(file.name, err)
 			continue
 		}
 		matches := groups[key]
-		duplicate, comparable := scan.checkMatches(file, matches, compareBuffer)
-		if duplicate {
+		keeper, comparable := scan.checkMatches(file, matches, compareBuffer)
+		if keeper != "" {
+			scan.files[index].duplicateOf = keeper
 			counts := scan.formats[file.format]
 			counts.Duplicates++
 			scan.formats[file.format] = counts
@@ -49,21 +50,21 @@ func (scan *scanState) countDuplicates() error {
 	return scan.ctx.Err()
 }
 
-func (scan *scanState) checkMatches(file mediaFile, matches []mediaFile, buffer []byte) (duplicate, comparable bool) {
+func (scan *scanState) checkMatches(file mediaFile, matches []mediaFile, buffer []byte) (keeper string, comparable bool) {
 	for _, match := range matches {
 		same, fileError, matchError := scan.equalFiles(file, match, buffer)
 		if matchError != nil {
-			scan.markIssue(match.name)
+			scan.markIssue(match.name, matchError)
 		}
 		if fileError != nil {
-			scan.markIssue(file.name)
-			return false, false
+			scan.markIssue(file.name, fileError)
+			return "", false
 		}
 		if same && matchError == nil {
-			return true, true
+			return match.name, true
 		}
 	}
-	return false, true
+	return "", true
 }
 
 func (scan *scanState) hashFile(candidate mediaFile, buffer []byte) (duplicateKey, error) {

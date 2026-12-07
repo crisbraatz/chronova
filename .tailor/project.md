@@ -16,11 +16,11 @@ Chronova is an interactive terminal application. The user opens it with the bare
 
 ## Architecture
 
-[One Go module and executable](decisions/0003-use-one-modular-executable.md). The command entry point owns startup and error reporting. The terminal model handles navigation and cancellation. Collection analysis and format detection run locally in separate packages.
+[One Go module and executable](decisions/0003-use-one-modular-executable.md). The command entry point owns startup and error reporting. The terminal model handles navigation and cancellation. Collection analysis, format detection, capture metadata, and media organization run locally in separate packages. The updater runs in the background and manages release files outside the collection.
 
 ## Delivery
 
-GitHub Actions runs [CI](../.github/workflows/ci.yml). Stable tags trigger the [release workflow](../.github/workflows/release.yml), which verifies the release commit, builds the platform archives with license notices, and publishes SHA-256 checksums in GitHub Releases. See the [publishing guide](../docs/deploy.md).
+GitHub Actions runs [CI](../.github/workflows/ci.yml). Stable tags trigger the [release workflow](../.github/workflows/release.yml), which verifies the release commit, builds the platform archives with license notices, and publishes SHA-256 checksums in GitHub Releases. The 1.0.0 release includes [one-command installers](../README.md#install) and automatic checks for stable releases. See the [publishing guide](../docs/deploy.md).
 
 ## Brand
 
@@ -38,12 +38,14 @@ The approved Chronova mark uses three ascending frames on a shared baseline. The
 ## Features
 
 - [Folder analysis](features/folder-analysis.md) lets users choose a folder and review photo, video, exact duplicate, and subfolder counts in a read-only report.
+- [Media organization](features/media-organization.md) applies capture-ordered names with optional consolidation and duplicate removal, shows progress and operation results, and restores individual files.
 
 ## Pending
 
-The next workflow is applying capture-ordered names, with independent options for removing exact duplicate copies and consolidating media into the selected root. Calculate the final numbering when the user confirms execution. Consolidation removes affected folders only after they become empty.
+No inherited warnings or readability debt are recorded.
 
 ## History
 
 - 2026-12-06 · `tailor-new-project` · Scaffold Chronova and configure validation and release packaging.
 - 2026-12-07 · `tailor-add-feature` · Deliver read-only folder analysis and update the product presentation.
+- 2026-12-07 · `tailor-add-feature` · Deliver media organization and recovery with one-command installation and automatic updates for 1.0.0.

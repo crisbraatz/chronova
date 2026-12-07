@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -8,7 +9,11 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/term"
 	"github.com/crisbraatz/chronova/internal/terminal"
+	"github.com/crisbraatz/chronova/internal/update"
 )
+
+// Set from the release tag by scripts/package.sh. Source builds do not self-update.
+var version = "dev"
 
 func main() {
 	if err := run(); err != nil {
@@ -22,7 +27,16 @@ func run() error {
 		return errors.New("open Chronova in an interactive terminal")
 	}
 
-	if _, err := tea.NewProgram(terminal.New()).Run(); err != nil {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	program := tea.NewProgram(terminal.New())
+	go func() {
+		if ready, _ := update.Check(ctx, version); ready {
+			program.Send(terminal.UpdateReady{})
+		}
+	}()
+
+	if _, err := program.Run(); err != nil {
 		return fmt.Errorf("run terminal interface: %w", err)
 	}
 	return nil

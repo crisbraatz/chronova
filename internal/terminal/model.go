@@ -16,6 +16,11 @@ const (
 	inputPath
 	scanning
 	results
+	organizationOptions
+	confirmDuplicateRemoval
+	organizing
+	organizationSummary
+	recoveryDetails
 )
 
 type resultTab uint8
@@ -34,6 +39,9 @@ const (
 	quitAction
 	mainActionCount
 )
+
+// UpdateReady tells the interface that the next launch will run the staged release.
+type UpdateReady struct{}
 
 type model struct {
 	screen       screen
@@ -54,6 +62,8 @@ type model struct {
 	folderLines  []string
 	tab          resultTab
 	scroll       int
+	operation    operationState
+	updateReady  bool
 }
 
 // New creates an interactive collection analysis session.
@@ -89,12 +99,22 @@ func (m *model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		m.receivePath(event)
 	case scanFinished:
 		m.receiveScan(event)
+	case operationUpdate:
+		command = m.receiveOperation(event)
+	case UpdateReady:
+		m.updateReady = true
+	case restoreFinished:
+		m.receiveRestore(event)
 	}
 	return m, command
 }
 
 func (m *model) handleKey(key tea.KeyPressMsg) tea.Cmd {
-	if key.String() == "ctrl+c" || (m.screen != inputPath && key.String() == "q") {
+	if m.screen == organizing || m.operation.restoring {
+		return nil
+	}
+	editing := m.screen == inputPath
+	if key.String() == "ctrl+c" || (!editing && key.String() == "q") {
 		m.cancelAnalysis()
 		return tea.Quit
 	}
@@ -113,6 +133,14 @@ func (m *model) handleKey(key tea.KeyPressMsg) tea.Cmd {
 		}
 	case results:
 		m.reportKey(key.String())
+	case organizationOptions:
+		return m.optionsKey(key.String())
+	case confirmDuplicateRemoval:
+		return m.confirmationKey(key.String())
+	case organizationSummary:
+		m.operationSummaryKey(key.String())
+	case recoveryDetails:
+		return m.recoveryKey(key.String())
 	}
 	return nil
 }
@@ -188,6 +216,11 @@ func (m *model) cancelAnalysis() {
 
 func (m *model) reportKey(key string) {
 	switch key {
+	case "enter", "o":
+		if m.hasMedia() {
+			m.operation = operationState{}
+			m.screen = organizationOptions
+		}
 	case "left", "shift+tab":
 		m.tab = resultTab((int(m.tab) + len(tabLabels) - 1) % len(tabLabels))
 		m.scroll = 0

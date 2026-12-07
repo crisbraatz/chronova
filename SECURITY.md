@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The latest stable release receives security fixes once stable releases are available. Reports about the development branch are also welcome.
+The latest stable release receives security fixes. Reports about the development branch are also welcome.
 
 ## Report a vulnerability privately
 
