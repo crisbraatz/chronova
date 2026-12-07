@@ -16,7 +16,7 @@ Chronova is an interactive terminal application. The user opens it with the bare
 
 ## Architecture
 
-[One Go module and executable](decisions/0003-use-one-modular-executable.md), with a boundary between terminal state and the planned file operations. The command entry point owns startup and error reporting. Media processing remains local.
+[One Go module and executable](decisions/0003-use-one-modular-executable.md). The command entry point owns startup and error reporting. The terminal model handles navigation and cancellation. Collection analysis and format detection run locally in separate packages.
 
 ## Delivery
 
@@ -24,7 +24,7 @@ GitHub Actions runs [CI](../.github/workflows/ci.yml). Stable tags trigger the [
 
 ## Brand
 
-The approved Chronova mark uses three ascending frames on a shared baseline. The wordmark uses custom vector lettering. The terminal uses its configured monospace typeface. The brand includes an [icon](../brand/icon.svg) and logos for [light](../brand/logo.svg) and [dark](../brand/logo-dark.svg) backgrounds.
+The approved Chronova mark uses three ascending frames on a shared baseline. The wordmark uses custom vector lettering. The terminal uses its configured monospace typeface. The brand includes an [icon](../brand/chronova-icon.svg), logos for [light](../brand/chronova-logo-light.svg) and [dark](../brand/chronova-logo-dark.svg) backgrounds, and an [Open Graph image](../brand/chronova.png).
 
 | Role | Color |
 | --- | --- |
@@ -37,12 +37,13 @@ The approved Chronova mark uses three ascending frames on a shared baseline. The
 
 ## Features
 
-The foundation opens an interactive terminal session with a quit prompt.
+- [Folder analysis](features/folder-analysis.md) lets users choose a folder and review photo, video, exact duplicate, and subfolder counts in a read-only report.
 
 ## Pending
 
-The first planned feature is choosing and analyzing a folder and previewing chronological names. Applying changes, optional exact duplicate removal, and optional consolidation of subfolder media follow the preview. Consolidation removes affected folders only after they become empty.
+The next workflow is applying capture-ordered names, with independent options for removing exact duplicate copies and consolidating media into the selected root. Calculate the final numbering when the user confirms execution. Consolidation removes affected folders only after they become empty.
 
 ## History
 
 - 2026-12-06 · `tailor-new-project` · Scaffold Chronova and configure validation and release packaging.
+- 2026-12-07 · `tailor-add-feature` · Deliver read-only folder analysis and update the product presentation.

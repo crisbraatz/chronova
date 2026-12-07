@@ -18,13 +18,13 @@
     "branch": "main",
     "baseBranch": "main"
   },
-  "exemplar": null,
+  "exemplar": ".tailor/exemplar.md",
   "pending": {
     "warningsBaseline": null,
     "readabilityDebt": 0
   },
   "lastCommand": {
-    "name": "tailor-new-project",
-    "finishedAt": "2026-12-06T14:26:32Z"
+    "name": "tailor-add-feature",
+    "finishedAt": "2026-12-07T13:48:35Z"
   }
 }
