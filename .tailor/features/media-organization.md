@@ -35,3 +35,4 @@ Chronova organizes supported media in place with chronological numbering. Folder
 ## History
 
 - 2026-12-07 · Added and approved the organization and recovery workflow. Prepared one-command installation and background updates for Chronova 1.0.0.
+- 2026-12-07 · Corrected Windows renaming of extensionless media and verified that organization rejects a replacement for the analyzed folder.

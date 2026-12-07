@@ -50,20 +50,23 @@ func renameExclusive(src *os.File, old string, dst *os.File, new string, opened 
 	if err != nil {
 		return err
 	}
-	// FILE_RENAME_INFORMATION. Zero ReplaceIfExists preserves existing entries.
-	var info struct {
-		Replace uint32
-		Parent  windows.Handle
-		Length  uint32
-		Name    [256]uint16
-	}
-	if len(name) > len(info.Name) {
+	const maxNameUnits = 255
+	if len(name)-1 > maxNameUnits {
 		return windows.ERROR_FILENAME_EXCED_RANGE
 	}
-	info.Parent = windows.Handle(dst.Fd())
-	info.Length = uint32((len(name) - 1) * 2)
-	copy(info.Name[:], name)
-	err = windows.NtSetInformationFile(windows.Handle(opened.Fd()), &windows.IO_STATUS_BLOCK{}, (*byte)(unsafe.Pointer(&info)), uint32(unsafe.Offsetof(info.Name))+info.Length, windows.FileRenameInformation)
+
+	// FILE_RENAME_INFORMATION requires the fixed structure size plus the
+	// filename bytes, even for short names. Leave room for its trailing padding.
+	var info struct {
+		ReplaceIfExists uint32
+		RootDirectory   windows.Handle
+		FileNameLength  uint32
+		FileName        [maxNameUnits + 3]uint16
+	}
+	info.RootDirectory = windows.Handle(dst.Fd())
+	info.FileNameLength = uint32((len(name) - 1) * 2)
+	copy(info.FileName[:], name)
+	err = windows.NtSetInformationFile(windows.Handle(opened.Fd()), &windows.IO_STATUS_BLOCK{}, (*byte)(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info)), windows.FileRenameInformation)
 	runtime.KeepAlive(dst)
 	if errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
 		return fs.ErrExist

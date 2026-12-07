@@ -26,6 +26,7 @@ Chronova helps people organize photo and video collections across local folders.
 - Confirm duplicate removal with a horizontal Yes or No choice, defaulting to No. Keep the first copy by original path and verify an identical retained file at its final path before deleting a duplicate.
 - Preserve unrelated empty folders and folders containing other entries. Keep non-media files in place. After successful consolidation, remove only affected folders that became empty.
 - Preserve occupied destinations and completed operations. Report each item that still needs attention with its original path, current path, and reason. Restore an individual staged item to its original folder. When its name is taken, add `-restored` before the extension and use a numbered variant if needed.
+- Apply changes only to the directory identified during analysis. Preserve media without filename extensions and keep them extensionless after numbering.
 - Process file contents and metadata on the user's computer.
 
 ## Terminal presentation

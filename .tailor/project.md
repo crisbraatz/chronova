@@ -49,3 +49,4 @@ No inherited warnings or readability debt are recorded.
 - 2026-12-06 · `tailor-new-project` · Scaffold Chronova and configure validation and release packaging.
 - 2026-12-07 · `tailor-add-feature` · Deliver read-only folder analysis and update the product presentation.
 - 2026-12-07 · `tailor-add-feature` · Deliver media organization and recovery with one-command installation and automatic updates for 1.0.0.
+- 2026-12-07 · `tailor-change-feature` · Correct Windows renaming and validate analyzed-folder identity against the analysis report.

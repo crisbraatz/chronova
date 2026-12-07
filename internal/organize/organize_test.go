@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/crisbraatz/chronova/internal/collection"
 )
 
 // Create a real 1x1 PNG with a small EXIF DateTimeOriginal. The extension is
@@ -84,7 +86,7 @@ func TestOrganizationRejectsReplacementRoot(t *testing.T) {
 	root := filepath.Join(base, "selected")
 	data := photo(t, 2010)
 	write(t, root, "original.png", data)
-	identity, err := os.Stat(root)
+	report, err := collection.Scan(t.Context(), root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +95,7 @@ func TestOrganizationRejectsReplacementRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	write(t, root, "replacement.png", data)
-	if _, err := Run(t.Context(), root, Options{ExpectedRoot: identity}, nil); err == nil {
+	if _, err := Run(t.Context(), root, Options{ExpectedRoot: report.RootInfo}, nil); err == nil {
 		t.Fatal("organized a folder other than the one analyzed")
 	}
 	assertBytes(t, oldRoot, "original.png", data)
