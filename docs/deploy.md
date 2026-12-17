@@ -39,7 +39,7 @@ Each archive contains the executable, the project license, and the applicable th
 
 ### Test packaging locally
 
-With Go 1.27.4, Bash and the standard archive tools, build a target package from the repository root:
+With Go 1.27.5, Bash and the standard archive tools, build a target package from the repository root:
 
 ```sh
 bash scripts/package.sh v1.0.0 darwin arm64 dist

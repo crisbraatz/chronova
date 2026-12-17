@@ -4,7 +4,7 @@ Read the [code of conduct](CODE_OF_CONDUCT.md). For larger changes to the interf
 
 ## Set up and validate
 
-Install [Go 1.27.4](https://go.dev/dl/#go1.27.4), [OSV-Scanner](https://github.com/google/osv-scanner), and [Gitleaks](https://github.com/gitleaks/gitleaks). Run the following from the repository root. On Windows, use Git Bash for the shell script.
+Install [Go 1.27.5](https://go.dev/dl/#go1.27.5), [OSV-Scanner](https://github.com/google/osv-scanner), and [Gitleaks](https://github.com/gitleaks/gitleaks). Run the following from the repository root. On Windows, use Git Bash for the shell script.
 
 ```sh
 git config --local core.hooksPath .githooks
@@ -21,3 +21,5 @@ Format changed Go files with `gofmt`. Add tests for changes in behavior. Use tem
 3. Open a pull request with the reason for the change, its verification, and a related issue when available.
 
 Follow the [security policy](SECURITY.md) for vulnerabilities.
+
+See the [repository rules](docs/repository.md) and [terminal accessibility guide](ACCESSIBILITY.md).

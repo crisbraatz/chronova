@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "tailorVersion": "v1.1.0",
+  "tailorVersion": "v2.0.0",
   "initialized": true,
   "initializedBy": "tailor-new-project",
   "profile": "professional",
-  "saveMode": "main",
+  "saveMode": "branch",
   "platforms": [
     "cli"
   ],
@@ -16,7 +16,24 @@
     "remote": "origin",
     "host": "github",
     "branch": "main",
-    "baseBranch": "main"
+    "baseBranch": "main",
+    "provider": "github",
+    "defaultBranch": "main",
+    "visibility": "public",
+    "collaboration": "solo",
+    "protection": {
+      "branchProtected": true,
+      "requirePullRequest": true,
+      "requireReviews": false,
+      "requiredChecks": [
+        "Go checks (ubuntu-latest)",
+        "Go checks (macos-latest)",
+        "Go checks (windows-latest)",
+        "Dependency and secret scans"
+      ],
+      "blockForcePushAndDeletion": true,
+      "releasePermissions": true
+    }
   },
   "exemplar": ".tailor/exemplar.md",
   "pending": {
@@ -24,7 +41,24 @@
     "readabilityDebt": 0
   },
   "lastCommand": {
-    "name": "tailor-change-feature",
-    "finishedAt": "2026-12-07T20:07:22Z"
+    "name": "tailor-update-skills",
+    "finishedAt": "2026-12-17T06:07:04Z"
+  },
+  "readmeAudience": "end-user",
+  "brand": {
+    "slug": "chronova",
+    "source": "existing",
+    "themeModes": "light-dark",
+    "logo": {
+      "single": null,
+      "light": "brand/chronova-logo-light.svg",
+      "dark": "brand/chronova-logo-dark.svg"
+    },
+    "icon": {
+      "single": "brand/chronova-icon.svg",
+      "light": null,
+      "dark": null
+    },
+    "openGraph": "brand/chronova.png"
   }
 }

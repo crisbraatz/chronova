@@ -16,11 +16,21 @@ Run a local, read-only scan of the selected folder tree. Identify supported form
 
 ## Acceptance criteria
 
-- Given a selected folder, when the user changes or confirms the path, then the terminal shows the selection and scan execution waits for **Analyze selected folder**.
-- Given photo and video files, when the scan completes, then the report shows type and format totals and counts N minus one extra copies for a set of N identical files.
-- Given nested directories, when results are shown, then only subfolders directly containing media appear. Each row shows the relative path and the physical depth to its deepest descendant containing media directly.
-- Given canceled analysis, when the user returns to selection, then the selected folder remains available and stale results are discarded.
-- Given read issues, when partial results are shown, then the report identifies the counts as incomplete. Analysis preserves input files and folders.
+- AC-1 Given a selected folder, when the user changes or confirms the path, then the terminal shows the selection and scan execution waits for **Analyze selected folder**.
+- AC-2 Given photo and video files, when the scan completes, then the report shows type and format totals and counts N minus one extra copies for a set of N identical files.
+- AC-3 Given nested directories, when results are shown, then only subfolders directly containing media appear. Each row shows the relative path and the physical depth to its deepest descendant containing media directly.
+- AC-4 Given canceled analysis, when the user returns to selection, then the selected folder remains available and stale results are discarded.
+- AC-5 Given read issues, when partial results are shown, then the report identifies the counts as incomplete. Analysis preserves input files and folders.
+
+## Verification ledger
+
+| Criterion | Method | Evidence | Verdict |
+| --- | --- | --- | --- |
+| AC-1 | automated | `TestPasteThenAnalyze`, `TestBrowseSelectAndCancel` | passed |
+| AC-2 | automated | `TestScanReportsOnlyMediaAndMatchingBytes`, `TestScanSeparatesPhotoAndVideoCounts` | passed |
+| AC-3 | automated | `TestScanReportsOnlyMediaAndMatchingBytes` | passed |
+| AC-4 | automated | `TestBrowseSelectAndCancel`, `TestInspectDoesNotReturnAnInventoryWhenCanceled` | passed |
+| AC-5 | automated | `TestScanReportsUnreadableFiles`, `TestReportFitsAndKeepsPartialResultsVisible` | passed |
 
 ## Implementation and data
 
