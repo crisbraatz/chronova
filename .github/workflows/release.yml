@@ -1,4 +1,4 @@
-name: Release
+name: release
 
 on:
   push:
@@ -9,11 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: stable-release
   cancel-in-progress: false
 
 jobs:
   validate:
+    if: github.event.created && !github.event.deleted
     uses: ./.github/workflows/ci.yml
 
   package:
@@ -62,6 +63,16 @@ jobs:
           pattern: chronova-*
           path: dist
           merge-multiple: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the stable version and published history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B .github/test_release.py
+          python3 -B .github/check_release.py
       - name: Create GitHub release
         working-directory: dist
         env:
@@ -76,4 +87,4 @@ jobs:
             "chronova-$VERSION-windows-amd64.zip"
           )
           sha256sum "${archives[@]}" > SHA256SUMS
-          gh release create "$VERSION" --verify-tag --generate-notes --title "Chronova $VERSION" "${archives[@]}" SHA256SUMS
+          gh release create "$VERSION" --verify-tag --notes-file "$RUNNER_TEMP/notes.md" --title "Chronova $VERSION" "${archives[@]}" SHA256SUMS

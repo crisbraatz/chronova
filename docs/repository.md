@@ -16,3 +16,13 @@ Compare the check names with [CI](../.github/workflows/ci.yml) after any matrix 
 ## Protect releases
 
 Restrict `v*` creation to administrators via a creation-only ruleset. Block updates, deletion and force pushes in a separate ruleset without bypass. Allow only `v*` tags in the `release` environment. No additional approval is required. Check the effective rules before [publishing](deploy.md). Never move a published tag.
+
+## Preparing a stable release
+
+Before tagging, fetch remote tags and identify the highest stable version for this
+product by numeric version order. Compare it with published GitHub Releases.
+Stop on discrepancies. Review the diff since that tag and explain the proposed
+major (incompatible), minor (compatible feature), patch (compatible fix) or no
+release decision. Ask the maintainer to confirm the version, including the first
+release. Recheck the baseline before creating the tag. Use one nonempty changelog
+section for the approved version. Never move an existing tag.
