@@ -51,6 +51,7 @@ jobs:
           compression-level: 0
 
   publish:
+    environment: release
     needs: package
     runs-on: ubuntu-latest
     permissions:

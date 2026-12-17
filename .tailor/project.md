@@ -21,7 +21,7 @@ Chronova is an interactive terminal application. The user opens it with the bare
 
 ## Delivery and repository
 
-The public GitHub repository uses a solo workflow. Save on branches and open a PR to `main`. The [repository policy](../docs/repository.md) requires all four CI checks, allows self-merge, blocks force pushes and deletion, and reserves release tags for the maintainer. Local Go checks and scans passed on macOS. All four targets packaged locally. Remote CI and rule enforcement remain unverified.
+The public GitHub repository uses a solo workflow. Save on branches and open a PR to `main`. The [repository policy](../docs/repository.md) requires `verify` to confirm all four CI jobs succeeded, allows self-merge, blocks force pushes and deletion, and reserves release tags for the maintainer. Local Go checks and scans passed on macOS. All four targets packaged locally. Check the PR for current remote results.
 
 GitHub Actions runs [CI](../.github/workflows/ci.yml). Stable tags trigger the [release workflow](../.github/workflows/release.yml), which verifies the release commit, builds the platform archives with license notices, and publishes SHA-256 checksums in GitHub Releases. The 1.0.0 release includes [one-command installers](../README.md#install) and automatic checks for stable releases. See the [publishing guide](../docs/deploy.md).
 

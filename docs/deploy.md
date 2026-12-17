@@ -4,7 +4,7 @@ The [release workflow](../.github/workflows/release.yml) builds and publishes ta
 
 ## 1. Account
 
-Use a GitHub account that can push to the Chronova repository and create version tags. Use the repository's normal review process for changes to `main`.
+Use a repository administrator account to create version tags. The `release` environment accepts only tags matching `v*`. Use the repository's normal review process for changes to `main`.
 
 ## 2. Credentials and secrets
 

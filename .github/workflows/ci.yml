@@ -58,3 +58,15 @@ jobs:
       - name: Scan Git history for secrets
         shell: bash
         run: '"$RUNNER_TEMP/gitleaks" git --log-opts="HEAD --diff-merges=first-parent" --redact --no-banner'
+
+  verify:
+    if: ${{ always() }}
+    needs: [validate, security]
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed
+        env:
+          PASSED: ${{ needs.validate.result == 'success' && needs.security.result == 'success' }}
+        run: test "$PASSED" = true
