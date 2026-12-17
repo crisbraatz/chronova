@@ -18,13 +18,26 @@ Chronova organizes supported media in place with chronological numbering. Folder
 
 ## Acceptance criteria
 
-- Given an analysis, when the user opens its report, then no files change and no numbered filename preview is shown.
-- Given confirmed execution, when Chronova plans its names, then Chronova sorts by embedded capture time or filesystem creation time when available, and undated files sort last. Ties use the original relative path. Numbering starts at one, uses the digit width of the retained per-scope count, and preserves each extension.
-- Given consolidation is off, when Chronova applies the plan, then each media folder gets its own sequence. Given consolidation is on, the selected root gets one sequence and only affected folders that become empty can be removed. Non-media content and unrelated empty folders remain in place.
-- Given exact duplicate removal is confirmed, when a copy is eligible for deletion, then Chronova keeps the first copy by original path and verifies that the retained file at its final path still matches before deleting any copy.
-- Given an occupied destination or another item-level error, when the operation proceeds, then Chronova preserves occupied files, keeps completed changes, and reports remaining items individually.
-- Given a staged file, when the user restores it to an occupied original name, then Chronova tries `-restored` before the extension, followed by numbered variants as needed. Details show the resulting path and reason. If restoration is unavailable, details retain the last known path.
-- Given a stable installation from either installer, when the user opens `chronova`, then it checks for a stable update in the background at most once every 24 hours. It verifies the archive checksum before activation, keeps the current release if an update fails, and displays the reopen message immediately below the logo when a new release is ready.
+- AC-1 Given an analysis, when the user opens its report, then no files change and no numbered filename preview is shown.
+- AC-2 Given confirmed execution, when Chronova plans its names, then Chronova sorts by embedded capture time or filesystem creation time when available, and undated files sort last. Ties use the original relative path. Numbering starts at one, uses the digit width of the retained per-scope count, and preserves each extension.
+- AC-3 Given consolidation is off, when Chronova applies the plan, then each media folder gets its own sequence. Given consolidation is on, the selected root gets one sequence and only affected folders that become empty can be removed. Non-media content and unrelated empty folders remain in place.
+- AC-4 Given exact duplicate removal is confirmed, when a copy is eligible for deletion, then Chronova keeps the first copy by original path and verifies that the retained file at its final path still matches before deleting any copy.
+- AC-5 Given an occupied destination or another item-level error, when the operation proceeds, then Chronova preserves occupied files, keeps completed changes, and reports remaining items individually.
+- AC-6 Given a staged file, when the user restores it to an occupied original name, then Chronova tries `-restored` before the extension, followed by numbered variants as needed. Details show the resulting path and reason. If restoration is unavailable, details retain the last known path.
+- AC-7 Given a stable installation from either installer, when the user opens `chronova`, then it checks for a stable update in the background at most once every 24 hours. It verifies the archive checksum before activation, keeps the current release if an update fails, and displays the reopen message immediately below the logo when a new release is ready.
+
+## Verification ledger
+
+| Criterion | Method | Evidence | Verdict |
+| --- | --- | --- | --- |
+| AC-1 | automated | `TestOrganizationOptionsAndDuplicateConfirmation`, `TestReportFitsAndKeepsPartialResultsVisible` | passed |
+| AC-2 | automated | `TestCyclePreservesIdentityAndDates`, `TestNumberingUsesRetainedCountInEachScope`, `TestReadFallsBackToCreationOnly` | passed |
+| AC-3 | automated | `TestConsolidationOnlyRemovesAffectedMediaFolders`, `TestNumberingUsesRetainedCountInEachScope` | passed |
+| AC-4 | automated | `TestConflictsAndDuplicateReverification` | passed |
+| AC-5 | automated | `TestConflictsAndDuplicateReverification`, `TestProgressViewAndPerItemDetails` | passed |
+| AC-6 | automated | `TestRestoreOnlyOneStagedFile`, `TestProgressViewAndPerItemDetails` | passed |
+| AC-7 | automated | `TestCheckStagesVerifiedReleaseAndThrottlesFailures`, `TestUpdateNoticeAppearsDirectlyBelowLogo` | passed |
+| AC-7 | human | Run both installers and reopen after a stable update on each supported OS. | pending |
 
 ## Implementation and data
 

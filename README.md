@@ -8,10 +8,10 @@
 <h1 align="center">Organize your photos and videos by capture time</h1>
 
 <p align="center">
-  <a href="https://github.com/crisbraatz/chronova/releases"><img src="https://img.shields.io/github/v/release/crisbraatz/chronova" alt="GitHub release"></a>
-  <a href="https://github.com/crisbraatz/chronova/actions/workflows/ci.yml"><img src="https://github.com/crisbraatz/chronova/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-21393E" alt="macOS, Linux, and Windows"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-357358" alt="MIT license"></a>
+  <a href="https://github.com/crisbraatz/chronova/actions/workflows/ci.yml"><img src="https://github.com/crisbraatz/chronova/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/crisbraatz/chronova/releases"><img src="https://img.shields.io/github/v/release/crisbraatz/chronova" alt="GitHub release"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-21393E" alt="macOS, Linux, and Windows"></a>
 </p>
 
 **Turn scattered photo and video folders into a chronological collection.** Chronova gives you an inventory before you make changes, then renames your media in capture order. Keep your folder structure or gather the collection into one folder. Remove byte-identical copies when you want to reclaim space.
