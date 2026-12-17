@@ -26,10 +26,7 @@
       "requirePullRequest": true,
       "requireReviews": false,
       "requiredChecks": [
-        "Go checks (ubuntu-latest)",
-        "Go checks (macos-latest)",
-        "Go checks (windows-latest)",
-        "Dependency and secret scans"
+        "verify"
       ],
       "blockForcePushAndDeletion": true,
       "releasePermissions": true
